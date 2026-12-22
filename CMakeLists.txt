@@ -16,6 +16,13 @@ else()
     target_compile_options(ttt_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 endif()
 
+# Optional build that reports data races: cmake -DTTT_SANITIZE_THREAD=ON
+option(TTT_SANITIZE_THREAD "Build with ThreadSanitizer (GCC and Clang)" OFF)
+if(TTT_SANITIZE_THREAD)
+    add_compile_options(-fsanitize=thread)
+    add_link_options(-fsanitize=thread)
+endif()
+
 enable_testing()
 add_subdirectory(src/core)
 add_subdirectory(tests)

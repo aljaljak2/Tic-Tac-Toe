@@ -13,6 +13,7 @@ MoveResult Game::makeMove(Player player, int row, int col) {
     m_board.place(player, row, col);
     m_history.push_back({player, row, col});
 
+    // Check for a win before a draw: the ninth move can fill the board and also win.
     if (updateLineCounters(player, row, col)) {
         m_status = player == Player::X ? GameStatus::XWon : GameStatus::OWon;
     } else if (m_board.isFull()) {
