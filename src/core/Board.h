@@ -24,6 +24,7 @@ public:
     void place(Player player, int row, int col);
 
     bool isFull() const;
+    bool operator==(const Board &) const = default;
 
 private:
     std::array<std::array<Cell, Size>, Size> m_cells{};
