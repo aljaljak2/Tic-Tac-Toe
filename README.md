@@ -71,6 +71,25 @@ terminal" in the run settings of the project.
 | `list`, `use 1` | Show all games, or switch to game 1 |
 | `help`, `quit` | Show the commands, or leave |
 
+## Log files
+
+Every run writes a new log file to `logs/` in the current folder and prints its path at the start.
+Use `--log-file <path>` to choose another file. Each line is one event:
+
+```
+2026-12-23T14:32:10.123Z WARN ttt.game thread=4711 event=move_rejected game=<id> player=O row=1 col=1 reason=cell_occupied
+```
+
+To investigate a problem, find the rejected moves, then follow that game by its ID:
+
+```bash
+grep move_rejected logs/*.log
+grep "game=<id>" logs/*.log
+```
+
+The accepted moves can be typed into the console again to repeat the same game. On Windows, use
+`findstr` instead of `grep`.
+
 ## Design
 
 ```
@@ -89,12 +108,15 @@ demo/          scripted games, also run as tests
   instead of throwing an exception. A rejected move changes nothing.
 - **The core classes are plain C++, not `QObject`s.** They need no signals, and games stay easy to
   copy and test.
+- **Only `GameManager` logs moves.** `Game` does not know its own ID and stays free of logging. A move
+  is logged while its game is locked, so the log has the moves in the order they were played.
 
 ### Multiple games at the same time
 
 `GameManager` can be used from any thread. One lock protects the list of games, and each game has its
-own lock, so a move in one game does not wait for a move in another. Callers get a copy of the game
-state, never a reference to a game that another thread may change.
+own lock, so games do not block each other while a move is checked and played. They share only the
+log file, which is locked while a line is written. Callers get a copy of the game state, never a
+reference to a game that another thread may change.
 
 ## Tests
 
@@ -102,6 +124,7 @@ state, never a reference to a game that another thread may change.
 - Every kind of invalid move, checking that the game did not change
 - Unknown and removed games, and games that must not affect each other
 - 8 threads competing for the same cell, and 8 threads playing 100 games each
+- The content of the log, and that it reaches the file
 
 With GCC or Clang on Linux or macOS, the tests can also run with ThreadSanitizer, which reports data
 races:
@@ -118,6 +141,5 @@ These were left out to keep to the scope of the task:
 
 - a network API, so that players can use different computers
 - saving games to a database
-- log files for investigating problems
 - a computer opponent, as another user of `GameManager`
 

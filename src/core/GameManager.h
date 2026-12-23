@@ -16,7 +16,8 @@ namespace ttt {
 // Owns all running games. Every public function can be called from any thread.
 //
 // There are two levels of locks: one for the list of games and one for each game. The list is
-// locked only long enough to find a game, so a move in one game never waits for another game.
+// locked only long enough to find a game, so games do not block each other while a move is played.
+// They share only the log file, which has its own short lock.
 class GameManager {
 public:
     QUuid createGame();
