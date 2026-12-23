@@ -1,6 +1,6 @@
 #include "Board.h"
 
-#include <QtAssert>
+#include <QtGlobal>
 
 namespace ttt {
 

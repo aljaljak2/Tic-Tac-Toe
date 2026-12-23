@@ -1,0 +1,118 @@
+# Tic-Tac-Toe backend
+
+A backend for a two-player 3x3 Tic-Tac-Toe game, written in C++20 with Qt 6. The game logic is a
+library with no user interface. A small terminal application is included to demonstrate it.
+
+## Requirements
+
+- A C++20 compiler (GCC, Clang or Visual Studio 2022)
+- Qt 6.4 or newer (only Qt Core and Qt Test are used)
+- CMake 3.21 or newer, and Ninja
+
+**Linux (Ubuntu/Debian)**
+
+```bash
+sudo apt install g++ cmake ninja-build qt6-base-dev
+```
+
+**macOS** (with [Homebrew](https://brew.sh))
+
+```bash
+xcode-select --install
+brew install cmake ninja qt
+```
+
+**Windows**
+
+1. Install Visual Studio 2022 with the "Desktop development with C++" workload. It includes CMake
+   and Ninja.
+2. Install Qt 6 for MSVC 64-bit with the [Qt installer](https://www.qt.io/download-qt-installer).
+3. Open "x64 Native Tools Command Prompt for VS 2022" and add Qt to the path. Change the version to
+   the one you installed:
+
+```bat
+set PATH=C:\Qt\6.8.0\msvc2022_64\bin;%PATH%
+```
+
+## Build and test
+
+Run these commands in the project folder. They are the same on every system.
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+If CMake cannot find Qt, add `-DCMAKE_PREFIX_PATH=<path to Qt>` to the first command. With Homebrew,
+the path is the output of `brew --prefix qt`.
+
+You can also open `CMakeLists.txt` in Qt Creator, then build and run from there.
+
+## Run
+
+| | Linux and macOS | Windows |
+|---|---|---|
+| Play | `./build/src/console/ttt_console` | `build\src\console\ttt_console.exe` |
+| Run a demo | `./build/src/console/ttt_console demo/win_game.txt` | `build\src\console\ttt_console.exe demo\win_game.txt` |
+
+`demo/invalid_moves.txt` shows every kind of invalid move and two games side by side.
+
+| Command | Meaning |
+|---|---|
+| `new` | Start a new game and select it |
+| `move X 0 2` | Play X in row 0, column 2 (both go from 0 to 2) |
+| `show`, `history` | Show the board, or the moves so far |
+| `list`, `use 1` | Show all games, or switch to game 1 |
+| `help`, `quit` | Show the commands, or leave |
+
+## Design
+
+```
+src/core/      the library: all rules and game state
+src/console/   the terminal application: reads commands and prints results
+tests/         automated tests
+demo/          scripted games, also run as tests
+```
+
+- **`Board`** stores the marks. **`Game`** adds the rules: turns, valid moves, wins and draws.
+  **`GameManager`** runs many games and finds them by ID.
+- **Win detection takes constant time.** `Game` keeps one counter for each row, column and diagonal.
+  X adds 1 and O subtracts 1, so a counter at +3 or -3 is a win. The cost is extra state that must
+  stay in sync with the board, so both change only in `Game::makeMove`.
+- **Invalid moves are normal input, not errors.** `makeMove` returns a `MoveResult` with the reason
+  instead of throwing an exception. A rejected move changes nothing.
+- **The core classes are plain C++, not `QObject`s.** They need no signals, and games stay easy to
+  copy and test.
+
+### Multiple games at the same time
+
+`GameManager` can be used from any thread. One lock protects the list of games, and each game has its
+own lock, so a move in one game does not wait for a move in another. Callers get a copy of the game
+state, never a reference to a game that another thread may change.
+
+## Tests
+
+- All 8 winning lines for both players, a draw, and a win on the ninth move
+- Every kind of invalid move, checking that the game did not change
+- Unknown and removed games, and games that must not affect each other
+- 8 threads competing for the same cell, and 800 games played in parallel
+
+With GCC or Clang on Linux or macOS, the tests can also run with ThreadSanitizer, which reports data
+races:
+
+```bash
+cmake -S . -B build-tsan -G Ninja -DTTT_SANITIZE_THREAD=ON
+cmake --build build-tsan
+ctest --test-dir build-tsan --output-on-failure
+```
+
+## Possible next steps
+
+These were left out to keep to the scope of the task:
+
+- a network API, so that players can use different computers
+- saving games to a database
+- log files for investigating problems
+- a computer opponent, as another user of `GameManager`
+

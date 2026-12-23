@@ -83,8 +83,7 @@ void TestManager::onlyOneThreadWinsTheSameCell() {
         std::latch start(threadCount); // makes all threads begin at the same moment
 
         {
-            // jthread joins automatically at the end of this scope.
-            std::vector<std::jthread> threads;
+            std::vector<std::thread> threads;
             for (int i = 0; i < threadCount; ++i) {
                 threads.emplace_back([&] {
                     start.arrive_and_wait();
@@ -92,6 +91,9 @@ void TestManager::onlyOneThreadWinsTheSameCell() {
                         ++accepted;
                     }
                 });
+            }
+            for (std::thread &thread : threads) {
+                thread.join();
             }
         }
 
@@ -109,7 +111,7 @@ void TestManager::manyGamesRunInParallel() {
     std::latch start(threadCount);
 
     {
-        std::vector<std::jthread> threads;
+        std::vector<std::thread> threads;
         for (int i = 0; i < threadCount; ++i) {
             threads.emplace_back([&] {
                 start.arrive_and_wait();
@@ -129,6 +131,9 @@ void TestManager::manyGamesRunInParallel() {
                     }
                 }
             });
+        }
+        for (std::thread &thread : threads) {
+            thread.join();
         }
     }
 
