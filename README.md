@@ -57,6 +57,10 @@ terminal" in the run settings of the project.
 
 ## Run
 
+**Use the terminal application for the full demo.** It supports several games, move history, scripted
+demos and every kind of invalid move. The window is only for a quick look: it plays one game at a
+time, and the players switch automatically.
+
 | | Linux and macOS | Windows |
 |---|---|---|
 | Play | `./build/src/console/ttt_console` | `build\src\console\ttt_console.exe` |
