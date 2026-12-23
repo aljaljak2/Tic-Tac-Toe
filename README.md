@@ -5,7 +5,7 @@ library with no user interface. A small terminal application is included to demo
 
 ## Requirements
 
-- A C++20 compiler (GCC, Clang or Visual Studio 2022)
+- A C++20 compiler (GCC, Clang, MinGW or Visual Studio 2022)
 - Qt 6.4 or newer (only Qt Core and Qt Test are used)
 - CMake 3.21 or newer, and Ninja
 
@@ -24,15 +24,19 @@ brew install cmake ninja qt
 
 **Windows**
 
-1. Install Visual Studio 2022 with the "Desktop development with C++" workload. It includes CMake
-   and Ninja.
-2. Install Qt 6 for MSVC 64-bit with the [Qt installer](https://www.qt.io/download-qt-installer).
-3. Open "x64 Native Tools Command Prompt for VS 2022" and add Qt to the path. Change the version to
-   the one you installed:
+1. Run the [Qt installer](https://www.qt.io/download-qt-installer) (it needs a free Qt account),
+   choose a custom installation and select:
+   - under Qt 6: *MinGW 64-bit*
+   - under Tools: *MinGW 64-bit*, *CMake* and *Ninja*
+2. Open "Qt 6 (MinGW 64-bit)" from the Start menu. It is a command prompt that already knows where
+   Qt and the compiler are. Add CMake and Ninja to it:
 
 ```bat
-set PATH=C:\Qt\6.8.0\msvc2022_64\bin;%PATH%
+set PATH=C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;%PATH%
 ```
+
+Visual Studio 2022 with Qt for MSVC should also work. Another option is WSL with Ubuntu, using the
+Linux instructions.
 
 ## Build and test
 
@@ -47,7 +51,8 @@ ctest --test-dir build --output-on-failure
 If CMake cannot find Qt, add `-DCMAKE_PREFIX_PATH=<path to Qt>` to the first command. With Homebrew,
 the path is the output of `brew --prefix qt`.
 
-You can also open `CMakeLists.txt` in Qt Creator, then build and run from there.
+You can also open `CMakeLists.txt` in Qt Creator and build from there. To play, turn on "Run in
+terminal" in the run settings of the project.
 
 ## Run
 
@@ -96,7 +101,7 @@ state, never a reference to a game that another thread may change.
 - All 8 winning lines for both players, a draw, and a win on the ninth move
 - Every kind of invalid move, checking that the game did not change
 - Unknown and removed games, and games that must not affect each other
-- 8 threads competing for the same cell, and 800 games played in parallel
+- 8 threads competing for the same cell, and 8 threads playing 100 games each
 
 With GCC or Clang on Linux or macOS, the tests can also run with ThreadSanitizer, which reports data
 races:
