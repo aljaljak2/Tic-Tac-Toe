@@ -1,5 +1,5 @@
 #include "GameManager.h"
-
+#include <QLoggingCategory>
 #include <QTest>
 
 #include <atomic>
@@ -20,7 +20,11 @@ private slots:
     void snapshotDoesNotChangeLater();
     void onlyOneThreadWinsTheSameCell();
     void manyGamesRunInParallel();
+    void initTestCase();
 };
+
+// The thread tests make thousands of moves. Logging has its own tests in test_logging.cpp.
+void TestManager::initTestCase() { QLoggingCategory::setFilterRules("ttt.*=false"); }
 
 void TestManager::createdGameCanBeFound() {
     GameManager manager;

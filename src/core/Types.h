@@ -17,4 +17,9 @@ struct Move {
     bool operator==(const Move &) const = default;
 };
 
+// Fixed names for the log file. They have no spaces, so a log line is easy to search and split.
+const char *toString(Player player);
+const char *toString(GameStatus status);
+const char *toString(MoveResult result);
+
 } // namespace ttt

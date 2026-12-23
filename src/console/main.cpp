@@ -1,9 +1,11 @@
 #include "GameManager.h"
+#include "Logging.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QFile>
 #include <QStringList>
+#include <QSysInfo>
 #include <QTextStream>
 
 #include <optional>
@@ -246,9 +248,24 @@ int main(int argc, char *argv[]) {
     parser.setApplicationDescription("Tic-Tac-Toe for two players in the terminal.");
     parser.addHelpOption();
     parser.addPositionalArgument("script", "Optional file with commands to run.", "[script]");
+    const QCommandLineOption logFileOption(
+        "log-file", "Write the log to <path> instead of a new file in ./logs.", "path",
+        defaultLogPath("logs"));
+    parser.addOption(logFileOption);
     parser.process(app);
 
     QTextStream output(stdout);
+    const FileLogger logger(parser.value(logFileOption));
+    if (logger.isOpen()) {
+        output << "Log file: " << logger.path() << '\n';
+    } else {
+        // The game is still playable without a log, so this is not a reason to stop.
+        QTextStream(stderr) << "Cannot write the log file " << logger.path() << ": "
+                            << logger.errorString() << '\n';
+    }
+    qCInfo(lcApp, "event=app_started qt=%s os=\"%s\"", qVersion(),
+           qPrintable(QSysInfo::prettyProductName()));
+
     const QStringList arguments = parser.positionalArguments();
     if (arguments.isEmpty()) {
         QTextStream input(stdin);

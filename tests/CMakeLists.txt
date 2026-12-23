@@ -8,6 +8,7 @@ endfunction()
 
 ttt_add_test(test_game)
 ttt_add_test(test_manager)
+ttt_add_test(test_logging)
 # Run the demo scripts too, so they cannot stop working without anyone noticing.
 add_test(NAME demo_win_game COMMAND ttt_console ${CMAKE_SOURCE_DIR}/demo/win_game.txt)
 set_tests_properties(demo_win_game PROPERTIES PASS_REGULAR_EXPRESSION "X won")
