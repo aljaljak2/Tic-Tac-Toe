@@ -1,0 +1,8 @@
+# X wins with the diagonal.
+new
+move X 0 0
+move O 0 1
+move X 1 1
+move O 0 2
+move X 2 2
+history

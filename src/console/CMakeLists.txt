@@ -1,0 +1,2 @@
+add_executable(ttt_console main.cpp)
+target_link_libraries(ttt_console PRIVATE ttt_core ttt_warnings)

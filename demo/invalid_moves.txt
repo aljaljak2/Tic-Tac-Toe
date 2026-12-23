@@ -1,0 +1,21 @@
+# Every kind of invalid move. The board must not change after any of them.
+new
+move O 0 0
+move X 3 0
+move X 1 1
+move O 1 1
+move X zero 0
+
+# A second game does not affect the first one.
+new
+move X 0 0
+use 1
+show
+
+# Finish game 1, then try to play one more move.
+move O 0 0
+move X 0 1
+move O 1 0
+move X 2 1
+move O 2 2
+list

@@ -25,4 +25,5 @@ endif()
 
 enable_testing()
 add_subdirectory(src/core)
+add_subdirectory(src/console)
 add_subdirectory(tests)
