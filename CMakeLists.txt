@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Test)
 
 # Shared warning flags. Our targets link this, so Qt's own code is not affected.
 add_library(ttt_warnings INTERFACE)
@@ -26,4 +26,5 @@ endif()
 enable_testing()
 add_subdirectory(src/core)
 add_subdirectory(src/console)
+add_subdirectory(src/gui)
 add_subdirectory(tests)

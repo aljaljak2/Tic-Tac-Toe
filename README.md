@@ -1,12 +1,13 @@
 # Tic-Tac-Toe backend
 
 A backend for a two-player 3x3 Tic-Tac-Toe game, written in C++20 with Qt 6. The game logic is a
-library with no user interface. A small terminal application is included to demonstrate it.
+library with no user interface. Two small programs demonstrate it: a terminal application with all
+features, and a simple window for a quick game.
 
 ## Requirements
 
 - A C++20 compiler (GCC, Clang, MinGW or Visual Studio 2022)
-- Qt 6.4 or newer (only Qt Core and Qt Test are used)
+- Qt 6.4 or newer (Qt Core, Qt Widgets and Qt Test are used)
 - CMake 3.21 or newer, and Ninja
 
 **Linux (Ubuntu/Debian)**
@@ -56,10 +57,15 @@ terminal" in the run settings of the project.
 
 ## Run
 
+**Use the terminal application for the full demo.** It supports several games, move history, scripted
+demos and every kind of invalid move. The window is only for a quick look: it plays one game at a
+time, and the players switch automatically.
+
 | | Linux and macOS | Windows |
 |---|---|---|
 | Play | `./build/src/console/ttt_console` | `build\src\console\ttt_console.exe` |
 | Run a demo | `./build/src/console/ttt_console demo/win_game.txt` | `build\src\console\ttt_console.exe demo\win_game.txt` |
+| Play in a window | `./build/src/gui/ttt_gui` | `build\src\gui\ttt_gui.exe` |
 
 `demo/invalid_moves.txt` shows every kind of invalid move and two games side by side.
 
@@ -95,6 +101,7 @@ The accepted moves can be typed into the console again to repeat the same game. 
 ```
 src/core/      the library: all rules and game state
 src/console/   the terminal application: reads commands and prints results
+src/gui/       the window: turns clicks into moves
 tests/         automated tests
 demo/          scripted games, also run as tests
 ```
